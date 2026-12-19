@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-noche: #07070d;
+  --color-panel: #10101c;
+  --color-borde: #262640;
+  --color-neon-rosa: #ff2fd6;
+  --color-neon-cian: #22f3ff;
+  --color-neon-verde: #3dff8b;
+  --color-neon-ambar: #ffc533;
+  --font-display: "Rajdhani", "Oswald", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-noche);
+  color: #e8e8f5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 0%, rgb(255 47 214 / 0.12), transparent 40%),
+    radial-gradient(circle at 90% 100%, rgb(34 243 255 / 0.10), transparent 45%);
+  min-height: 100dvh;
+}
+
+.glow-rosa {
+  box-shadow: 0 0 6px rgb(255 47 214 / 0.7), 0 0 18px rgb(255 47 214 / 0.35);
+}
+.glow-cian {
+  box-shadow: 0 0 6px rgb(34 243 255 / 0.7), 0 0 18px rgb(34 243 255 / 0.35);
+}
+.glow-verde {
+  box-shadow: 0 0 6px rgb(61 255 139 / 0.7), 0 0 18px rgb(61 255 139 / 0.35);
+}
+.texto-neon-rosa {
+  color: var(--color-neon-rosa);
+  text-shadow: 0 0 6px rgb(255 47 214 / 0.8), 0 0 20px rgb(255 47 214 / 0.4);
+}
+.texto-neon-cian {
+  color: var(--color-neon-cian);
+  text-shadow: 0 0 6px rgb(34 243 255 / 0.8), 0 0 20px rgb(34 243 255 / 0.4);
+}
+
+/* Pines del mapa */
+.pin-mision {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  background: rgb(7 7 13 / 0.85);
+  box-shadow: 0 0 8px currentColor, 0 0 22px currentColor;
+}
+.pin-mision span {
+  transform: rotate(45deg);
+  font-size: 16px;
+}
+.pin-pulso {
+  animation: pulso 1.6s ease-in-out infinite;
+}
+@keyframes pulso {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.6); }
+}
+
+/* Popups de Leaflet en modo oscuro */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-panel);
+  color: #e8e8f5;
+  border: 1px solid var(--color-neon-cian);
+}
+.leaflet-container {
+  background: var(--color-noche);
+  font-family: inherit;
+}
+
+/* Mapa en modo oscuro: invierte los colores de OpenStreetMap */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+/* Aviso de misión entrante */
+@keyframes entrar {
+  from { transform: translateY(-120%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.aviso-entrar {
+  animation: entrar 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
