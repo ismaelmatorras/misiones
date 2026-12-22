@@ -56,7 +56,8 @@ export default function MapaMisiones({
                 <div className="min-w-44">
                   <p className="font-display text-base font-bold tracking-wide">{m.titulo}</p>
                   {m.descripcion && <p className="my-1 text-sm opacity-80">{m.descripcion}</p>}
-                  <p className="text-[11px] uppercase tracking-widest opacity-50">
+                  {m.direccion && <p className="my-1 text-xs opacity-60">📍 {m.direccion}</p>}
+                  <p className="text-xs uppercase tracking-widest opacity-50">
                     {recibida ? `De ${nombreDe(m.de_usuario)}` : `Para ${nombreDe(m.para_usuario)}`}
                   </p>
                   <div className="mt-2 flex gap-2">
@@ -68,7 +69,7 @@ export default function MapaMisiones({
                     >
                       Cómo llegar
                     </a>
-                    {recibida && (
+                    {recibida && m.estado === "aceptada" && (
                       <button
                         onClick={() => onCumplir(m)}
                         className="ml-auto text-xs font-bold uppercase tracking-widest text-[#3dff8b]"
@@ -85,7 +86,7 @@ export default function MapaMisiones({
       </MapContainer>
 
       {/* Leyenda */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] space-y-1 rounded-lg border border-borde bg-noche/85 px-3 py-2 text-[11px] uppercase tracking-widest">
+      <div className="pointer-events-none absolute left-3 top-3 z-[500] space-y-1 rounded-lg border border-borde bg-noche/85 px-3 py-2 text-xs uppercase tracking-widest">
         <p className="text-neon-rosa">● Para vos</p>
         <p className="text-neon-cian">● Enviadas</p>
         {misiones.length === 0 && <p className="text-white/40">Sin misiones activas</p>}
