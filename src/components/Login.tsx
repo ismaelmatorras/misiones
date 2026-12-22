@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { prepararAudio } from "@/lib/sonidos";
 
 export default function Login() {
   const [modo, setModo] = useState<"entrar" | "registro">("entrar");
@@ -14,6 +15,7 @@ export default function Login() {
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
+    prepararAudio(); // habilita el sonido de la intro que viene después del login
     setError(null);
     setInfo(null);
     setEnviando(true);
@@ -33,13 +35,24 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center px-6">
+    <main className="relative flex min-h-dvh flex-col justify-end overflow-hidden bg-black px-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:flex-row sm:items-center sm:pb-0 sm:pr-[6vw]">
+      {/* Fondo: la imagen desenfocada rellena los costados */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/login.jpg" alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl" />
+      {/* Imagen completa: arriba en el celular, al centro en la compu */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/login.jpg"
+        alt=""
+        className="login-img absolute inset-0 h-full w-full object-contain object-top sm:object-[22%_center]"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent sm:bg-gradient-to-l sm:via-transparent" />
+
       <form
         onSubmit={enviar}
-        className="w-full max-w-sm space-y-4 rounded-2xl border border-borde bg-panel/90 p-6"
+        className="relative mx-auto w-full max-w-sm space-y-3 rounded-2xl border border-neon-rosa/40 bg-noche/80 p-5 backdrop-blur-md glow-rosa sm:mx-0"
       >
         <div className="text-center">
-          <p className="text-4xl">🎯</p>
           <h1 className="font-display text-4xl font-bold tracking-[0.2em] texto-neon-rosa">
             MISIONES
           </h1>

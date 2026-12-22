@@ -14,7 +14,7 @@ export default function SelectorUbicacion({
   return (
     <MapContainer center={CENTRO_DEFAULT} zoom={13} className="h-full w-full">
       <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
-      <Interaccion onCambiar={onCambiar} tieneValor={!!valor} />
+      <Interaccion onCambiar={onCambiar} valor={valor} />
       {valor && (
         <Marker
           position={[valor.lat, valor.lng]}
@@ -34,11 +34,12 @@ export default function SelectorUbicacion({
 
 function Interaccion({
   onCambiar,
-  tieneValor,
+  valor,
 }: {
   onCambiar: (v: { lat: number; lng: number }) => void;
-  tieneValor: boolean;
+  valor: { lat: number; lng: number } | null;
 }) {
+  const tieneValor = !!valor;
   const map = useMap();
   useMapEvents({
     click: (e) => onCambiar({ lat: e.latlng.lat, lng: e.latlng.lng }),
@@ -53,5 +54,11 @@ function Interaccion({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
+  // Si el punto cambia y queda fuera de la vista (ej: búsqueda), ir hasta ahí
+  useEffect(() => {
+    if (valor && !map.getBounds().contains([valor.lat, valor.lng])) {
+      map.flyTo([valor.lat, valor.lng], 16, { duration: 0.8 });
+    }
+  }, [map, valor?.lat, valor?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
