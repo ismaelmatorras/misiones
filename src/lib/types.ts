@@ -1,5 +1,5 @@
 export type TipoMision = "tarea" | "ubicacion";
-export type EstadoMision = "pendiente" | "cumplida";
+export type EstadoMision = "pendiente" | "aceptada" | "rechazada" | "cumplida" | "fallida";
 
 export interface Perfil {
   id: string;
@@ -16,6 +16,10 @@ export interface Mision {
   estado: EstadoMision;
   lat: number | null;
   lng: number | null;
+  direccion: string | null;
+  hora_desde: string | null; // "HH:MM:SS"
+  hora_hasta: string | null;
+  vence_at: string | null;
   created_at: string;
   completed_at: string | null;
 }
@@ -25,6 +29,11 @@ export interface NuevaMision {
   descripcion: string | null;
   tipo: TipoMision;
   para_usuario: string;
+  estado: EstadoMision;
   lat: number | null;
   lng: number | null;
+  direccion: string | null;
+  hora_desde: string | null;
+  hora_hasta: string | null;
+  vence_at: string | null;
 }
