@@ -222,8 +222,11 @@ export default function RecuerdoModal({
         </label>
 
         {/* Emoji */}
-        <span className={etiqueta}>Ícono del pin</span>
-        <div className="mb-3 grid grid-cols-8 gap-1.5">
+        <div className="mb-1 flex items-center justify-between">
+          <span className={etiqueta}>Ícono del pin</span>
+          <span className="text-2xl">{emoji}</span>
+        </div>
+        <div className="mb-2 grid max-h-44 grid-cols-8 gap-1.5 overflow-y-auto pr-1">
           {EMOJIS.map((em) => (
             <button
               key={em}
@@ -237,6 +240,19 @@ export default function RecuerdoModal({
             </button>
           ))}
         </div>
+        <label className="mb-3 flex items-center gap-2">
+          <span className="shrink-0 text-xs uppercase tracking-widest text-white/50">Otro:</span>
+          <input
+            value={EMOJIS.includes(emoji) ? "" : emoji}
+            onChange={(e) => {
+              // Tomar solo el primer emoji pegado/escrito
+              const primero = [...new Intl.Segmenter().segment(e.target.value.trim())][0]?.segment;
+              if (primero) setEmoji(primero);
+            }}
+            placeholder="Pegá o escribí cualquier emoji"
+            className={`${campo} py-1.5`}
+          />
+        </label>
 
         <div className="mb-3 grid grid-cols-2 gap-3">
           <label>
