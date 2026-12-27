@@ -21,14 +21,15 @@ import NuevaMisionModal from "./NuevaMisionModal";
 import AvisoMision, { type Aviso } from "./AvisoMision";
 import MisionSuperada from "./MisionSuperada";
 import Dashboard from "./Dashboard";
-import { IconoCelular, IconoDolar, IconoRadar, IconoRevolver } from "./Iconos";
+import { IconoCelular, IconoDolar, IconoPalmera, IconoRadar, IconoRevolver } from "./Iconos";
+import Viaje from "./Viaje";
 
 const MapaMisiones = dynamic(() => import("./MapaMisiones"), {
   ssr: false,
   loading: () => <div className="h-full animate-pulse bg-panel" />,
 });
 
-type Pestana = "recibidas" | "enviadas" | "mapa" | "dashboard";
+type Pestana = "recibidas" | "enviadas" | "mapa" | "dashboard" | "viaje";
 
 const porFecha = (a: Mision, b: Mision) =>
   new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
@@ -61,7 +62,7 @@ export default function Agenda({ session }: { session: Session }) {
   useEffect(() => {
     supabase
       .from("perfiles")
-      .select("id, nombre")
+      .select("id, nombre, es_admin")
       .then(({ data }) => setPerfiles(data ?? []));
     supabase
       .from("misiones")
@@ -230,6 +231,8 @@ export default function Agenda({ session }: { session: Session }) {
             enfocar={enfocar}
             onCumplir={cumplir}
           />
+        ) : pestana === "viaje" ? (
+          <Viaje miId={miId} esAdmin={!!perfiles.find((p) => p.id === miId)?.es_admin} />
         ) : pestana === "dashboard" ? (
           <Dashboard misiones={misiones} perfiles={perfiles} miId={miId} ahora={ahora} />
         ) : (
@@ -279,7 +282,7 @@ export default function Agenda({ session }: { session: Session }) {
           </div>
         )}
 
-        {pestana !== "dashboard" && (
+        {pestana !== "dashboard" && pestana !== "viaje" && (
           <button
             onClick={() => {
               sonidoClick();
@@ -293,7 +296,7 @@ export default function Agenda({ session }: { session: Session }) {
         )}
       </main>
 
-      <nav className="grid grid-cols-4 border-t border-borde bg-panel pb-[env(safe-area-inset-bottom)]">
+      <nav className="grid grid-cols-5 border-t border-borde bg-panel pb-[env(safe-area-inset-bottom)]">
         <BotonNav
           activo={pestana === "recibidas"}
           onClick={() => irA("recibidas")}
@@ -316,6 +319,14 @@ export default function Agenda({ session }: { session: Session }) {
           badge={activasConUbicacion.length}
         >
           Mapa
+        </BotonNav>
+        <BotonNav
+          activo={pestana === "viaje"}
+          onClick={() => irA("viaje")}
+          icono={<IconoPalmera className="h-7 w-7" />}
+          color="ambar"
+        >
+          Viaje
         </BotonNav>
         <BotonNav activo={pestana === "dashboard"} onClick={() => irA("dashboard")} icono={<IconoDolar className="h-7 w-7" />}>
           Stats
@@ -363,6 +374,7 @@ function BotonNav({
   icono,
   badge,
   alerta,
+  color = "cian",
   children,
 }: {
   activo: boolean;
@@ -370,16 +382,17 @@ function BotonNav({
   icono: React.ReactNode;
   badge?: number;
   alerta?: boolean;
+  color?: "cian" | "ambar";
   children: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
-      className={`relative flex flex-col items-center gap-0.5 py-2.5 font-display text-xs font-semibold uppercase tracking-widest transition ${
-        activo ? "texto-neon-cian" : "text-white/40"
+      className={`relative flex flex-col items-center gap-0.5 py-2.5 font-display text-[0.65rem] font-semibold uppercase tracking-wider transition ${
+        activo ? (color === "ambar" ? "texto-neon-ambar" : "texto-neon-cian") : "text-white/40"
       }`}
     >
-      <span className={activo ? "icono-activo" : ""}>{icono}</span>
+      <span className={activo ? (color === "ambar" ? "icono-activo-ambar" : "icono-activo") : ""}>{icono}</span>
       {children}
       {!!badge && (
         <span

@@ -4,6 +4,7 @@ export type EstadoMision = "pendiente" | "aceptada" | "rechazada" | "cumplida" |
 export interface Perfil {
   id: string;
   nombre: string;
+  es_admin?: boolean;
 }
 
 export interface Mision {
@@ -36,4 +37,19 @@ export interface NuevaMision {
   hora_desde: string | null;
   hora_hasta: string | null;
   vence_at: string | null;
+}
+
+export interface Recuerdo {
+  id: string;
+  autor: string;
+  titulo: string;
+  texto: string | null;
+  emoji: string;
+  puntaje: number | null;
+  fecha: string; // "AAAA-MM-DD"
+  lat: number;
+  lng: number;
+  lugar: string | null;
+  fotos: string[]; // rutas dentro del bucket "recuerdos"
+  created_at: string;
 }

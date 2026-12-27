@@ -216,3 +216,47 @@ body {
   to { opacity: 1; transform: scale(1); }
 }
 .login-img { animation: login-img 1.2s ease-out both; }
+
+/* ===== Viaje ===== */
+.glow-ambar {
+  box-shadow: 0 0 6px rgb(255 197 51 / 0.7), 0 0 18px rgb(255 197 51 / 0.35);
+}
+.texto-neon-ambar {
+  color: var(--color-neon-ambar);
+  text-shadow: 0 0 6px rgb(255 197 51 / 0.8), 0 0 20px rgb(255 197 51 / 0.4);
+}
+.icono-activo-ambar {
+  filter: drop-shadow(0 0 4px rgb(255 197 51 / 0.9)) drop-shadow(0 0 12px rgb(255 197 51 / 0.5));
+}
+.pin-recuerdo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffc533;
+  background: rgb(7 7 13 / 0.88);
+  box-shadow: 0 0 8px rgb(255 197 51 / 0.8), 0 0 20px rgb(255 197 51 / 0.4);
+  transition: transform 0.2s;
+}
+.pin-recuerdo span {
+  transform: rotate(45deg);
+  font-size: 20px;
+}
+.pin-recuerdo-activo {
+  border-color: #ff2fd6;
+  box-shadow: 0 0 10px rgb(255 47 214 / 0.9), 0 0 28px rgb(255 47 214 / 0.5);
+  transform: rotate(-45deg) scale(1.2);
+}
+@keyframes recuerdo-entrar {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.recuerdo-entrar { animation: recuerdo-entrar 0.3s ease-out; }
+.leaflet-tooltip {
+  background: var(--color-panel);
+  color: #e8e8f5;
+  border: 1px solid #ffc533;
+  font-family: inherit;
+}
