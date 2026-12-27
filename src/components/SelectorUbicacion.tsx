@@ -7,12 +7,14 @@ import { CENTRO_DEFAULT, COLORES, TILE_ATTRIBUTION, TILE_URL, iconoPin } from "@
 export default function SelectorUbicacion({
   valor,
   onCambiar,
+  centro = CENTRO_DEFAULT,
 }: {
   valor: { lat: number; lng: number } | null;
   onCambiar: (v: { lat: number; lng: number }) => void;
+  centro?: [number, number];
 }) {
   return (
-    <MapContainer center={CENTRO_DEFAULT} zoom={13} className="h-full w-full">
+    <MapContainer center={valor ? [valor.lat, valor.lng] : centro} zoom={13} className="h-full w-full">
       <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} />
       <Interaccion onCambiar={onCambiar} valor={valor} />
       {valor && (
