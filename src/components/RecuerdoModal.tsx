@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import type { Recuerdo } from "@/lib/types";
 import { EMOJIS, VIAJE, hoyLocal } from "@/lib/viaje";
 import { comprimirFoto } from "@/lib/fotos";
-import { direccionDe } from "@/lib/geocoding";
+import { acortar, buscarDireccion, direccionDe, type ResultadoDireccion } from "@/lib/geocoding";
 
 const SelectorUbicacion = dynamic(() => import("./SelectorUbicacion"), {
   ssr: false,
@@ -40,13 +40,41 @@ export default function RecuerdoModal({
   const [fotosExistentes, setFotosExistentes] = useState<string[]>(editar?.fotos ?? []);
   const [fotosNuevas, setFotosNuevas] = useState<FotoNueva[]>([]);
   const [buscandoGps, setBuscandoGps] = useState(false);
+  const [resultados, setResultados] = useState<ResultadoDireccion[]>([]);
+  const [buscando, setBuscando] = useState(false);
+  const [lugarElegido, setLugarElegido] = useState(!!editar); // el texto de "lugar" ya corresponde al pin
   const [estado, setEstado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function ubicar(p: { lat: number; lng: number }) {
     setPunto(p);
+    setResultados([]);
+    setLugarElegido(true);
     const d = await direccionDe(p.lat, p.lng);
     if (d) setLugar((actual) => actual || d);
+  }
+
+  async function buscar() {
+    const q = lugar.trim();
+    if (!q) return setError("Escribí un lugar o dirección para buscar.");
+    setBuscando(true);
+    setError(null);
+    try {
+      const r = await buscarDireccion(q, punto ? [punto.lat, punto.lng] : VIAJE.centro);
+      setResultados(r);
+      if (r.length === 0) setError("No encontré ese lugar. Probá con otro nombre o agregá la zona (ej: Bávaro).");
+    } catch {
+      setError("No se pudo buscar. Revisá la conexión e intentá de nuevo.");
+    }
+    setBuscando(false);
+  }
+
+  function elegir(r: ResultadoDireccion) {
+    setPunto({ lat: r.lat, lng: r.lng });
+    setLugar(acortar(r.nombre));
+    setResultados([]);
+    setLugarElegido(true);
+    setError(null);
   }
 
   function usarGps() {
@@ -79,8 +107,22 @@ export default function RecuerdoModal({
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
-    if (!punto) return setError("Falta la ubicación: tocá el mapa o usá tu ubicación.");
     setError(null);
+    let ubicacion = punto;
+    // Si escribió un lugar pero no lo buscó, lo buscamos ahora y usamos el primer resultado
+    if (lugar.trim() && (!ubicacion || !lugarElegido)) {
+      setEstado("Buscando el lugar…");
+      try {
+        const r = await buscarDireccion(lugar.trim(), punto ? [punto.lat, punto.lng] : VIAJE.centro);
+        if (r[0]) ubicacion = { lat: r[0].lat, lng: r[0].lng };
+      } catch {
+        /* si falla, seguimos con lo que haya */
+      }
+      setEstado(null);
+    }
+    if (!ubicacion) {
+      return setError("Falta la ubicación: escribí el lugar y tocá BUSCAR, o tocá el mapa.");
+    }
     try {
       // 1) Subir fotos nuevas (achicadas)
       const rutas: string[] = [];
@@ -107,8 +149,8 @@ export default function RecuerdoModal({
         emoji,
         puntaje,
         fecha,
-        lat: punto.lat,
-        lng: punto.lng,
+        lat: ubicacion.lat,
+        lng: ubicacion.lng,
         lugar: lugar.trim() || null,
         fotos: [...fotosExistentes, ...rutas],
       };
@@ -237,12 +279,49 @@ export default function RecuerdoModal({
             {buscandoGps ? "Buscando…" : "📍 Usar mi ubicación"}
           </button>
         </div>
-        <input
-          value={lugar}
-          onChange={(e) => setLugar(e.target.value)}
-          placeholder="Lugar (ej: Playa Macao)"
-          className={`${campo} mb-2`}
-        />
+        <div className="mb-2 flex gap-2">
+          <input
+            value={lugar}
+            onChange={(e) => {
+              setLugar(e.target.value);
+              setLugarElegido(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                buscar();
+              }
+            }}
+            placeholder="Lugar o dirección (ej: Playa Macao)"
+            className={campo}
+          />
+          <button
+            type="button"
+            onClick={buscar}
+            disabled={buscando}
+            className="shrink-0 rounded-lg border border-neon-ambar/70 px-3 font-display font-bold tracking-widest text-neon-ambar disabled:opacity-50"
+          >
+            {buscando ? "…" : "BUSCAR"}
+          </button>
+        </div>
+        {resultados.length > 0 && (
+          <ul className="mb-2 overflow-hidden rounded-lg border border-borde">
+            {resultados.map((r, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => elegir(r)}
+                  className="w-full border-b border-borde bg-noche px-3 py-2 text-left text-sm text-white/80 last:border-b-0 hover:bg-neon-ambar/10"
+                >
+                  📍 {r.nombre}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mb-1 text-xs uppercase tracking-widest text-white/40">
+          {punto ? "Pin marcado · podés arrastrarlo o tocar otro punto" : "…o tocá el mapa para marcar el punto"}
+        </p>
         <div className="mb-3 h-48 overflow-hidden rounded-lg border border-neon-ambar/60">
           <SelectorUbicacion valor={punto} onCambiar={ubicar} centro={VIAJE.centro} />
         </div>
