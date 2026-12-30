@@ -351,3 +351,27 @@ export function sonidoIntro() {
   b.bombo(0.55, 0.6);
   b.platillo(0.55, 1.6);
 }
+
+/** Caja registradora: "cha-ching" corto al guardar un gasto. */
+export function sonidoCaja() {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime;
+  // Golpe metálico (ruido filtrado)
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.08), c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const bp = c.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 3000;
+  const g = c.createGain();
+  g.gain.value = 0.25;
+  src.connect(bp).connect(g).connect(c.destination);
+  src.start(t);
+  // Campanita doble
+  nota(c, 1975.5, 0.06, 0.35, "triangle", 0.09);
+  nota(c, 2637, 0.14, 0.6, "triangle", 0.08);
+  nota(c, 3951, 0.14, 0.4, "sine", 0.03);
+}
