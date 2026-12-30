@@ -20,7 +20,7 @@ import TarjetaMision from "./TarjetaMision";
 import NuevaMisionModal from "./NuevaMisionModal";
 import AvisoMision, { type Aviso } from "./AvisoMision";
 import MisionSuperada from "./MisionSuperada";
-import Dashboard from "./Dashboard";
+import Gastos from "./Gastos";
 import { IconoCelular, IconoDolar, IconoPalmera, IconoRadar, IconoRevolver } from "./Iconos";
 import Viaje from "./Viaje";
 
@@ -234,7 +234,13 @@ export default function Agenda({ session }: { session: Session }) {
         ) : pestana === "viaje" ? (
           <Viaje miId={miId} esAdmin={!!perfiles.find((p) => p.id === miId)?.es_admin} />
         ) : pestana === "dashboard" ? (
-          <Dashboard misiones={misiones} perfiles={perfiles} miId={miId} ahora={ahora} />
+          <Gastos
+            miId={miId}
+            esAdmin={!!perfiles.find((p) => p.id === miId)?.es_admin}
+            perfiles={perfiles}
+            misiones={misiones}
+            ahora={ahora}
+          />
         ) : (
           <div className="h-full overflow-y-auto px-4 pb-28 pt-4">
             <label className="mb-3 flex items-center gap-2 text-xs uppercase tracking-widest text-white/50">
@@ -328,8 +334,13 @@ export default function Agenda({ session }: { session: Session }) {
         >
           Viaje
         </BotonNav>
-        <BotonNav activo={pestana === "dashboard"} onClick={() => irA("dashboard")} icono={<IconoDolar className="h-7 w-7" />}>
-          Stats
+        <BotonNav
+          activo={pestana === "dashboard"}
+          onClick={() => irA("dashboard")}
+          icono={<IconoDolar className="h-7 w-7" />}
+          color="verde"
+        >
+          Gastos
         </BotonNav>
       </nav>
 
@@ -382,17 +393,17 @@ function BotonNav({
   icono: React.ReactNode;
   badge?: number;
   alerta?: boolean;
-  color?: "cian" | "ambar";
+  color?: "cian" | "ambar" | "verde";
   children: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
       className={`relative flex flex-col items-center gap-0.5 py-2.5 font-display text-[0.65rem] font-semibold uppercase tracking-wider transition ${
-        activo ? (color === "ambar" ? "texto-neon-ambar" : "texto-neon-cian") : "text-white/40"
+        activo ? { cian: "texto-neon-cian", ambar: "texto-neon-ambar", verde: "texto-neon-verde" }[color] : "text-white/40"
       }`}
     >
-      <span className={activo ? (color === "ambar" ? "icono-activo-ambar" : "icono-activo") : ""}>{icono}</span>
+      <span className={activo ? { cian: "icono-activo", ambar: "icono-activo-ambar", verde: "icono-activo-verde" }[color] : ""}>{icono}</span>
       {children}
       {!!badge && (
         <span
