@@ -174,7 +174,7 @@ export default function RecuerdoModal({
     <div className="fixed inset-0 z-[900] flex items-end bg-black/70 backdrop-blur-sm sm:items-center sm:justify-center">
       <form
         onSubmit={guardar}
-        className="flex max-h-[94dvh] w-full flex-col overflow-y-auto rounded-t-2xl border-t-2 border-neon-ambar bg-panel p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:max-w-lg sm:rounded-2xl sm:border-2"
+        className="block max-h-[94dvh] w-full overflow-y-auto rounded-t-2xl border-t-2 border-neon-ambar bg-panel p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:max-w-lg sm:rounded-2xl sm:border-2"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-2xl font-bold tracking-[0.2em] text-neon-ambar">
@@ -226,28 +226,33 @@ export default function RecuerdoModal({
           <span className={etiqueta}>Ícono del pin</span>
           <span className="text-2xl">{emoji}</span>
         </div>
-        <div className="mb-2 grid max-h-44 grid-cols-8 gap-1.5 overflow-y-auto pr-1">
-          {EMOJIS.map((em) => (
-            <button
-              key={em}
-              type="button"
-              onClick={() => setEmoji(em)}
-              className={`aspect-square rounded-lg border text-2xl transition ${
-                emoji === em ? "border-neon-ambar bg-neon-ambar/15 glow-ambar" : "border-borde"
-              }`}
-            >
-              {em}
-            </button>
-          ))}
+        {/* Contenedor con scroll (aparte de la grilla, para que no se achique) */}
+        <div className="mb-2 max-h-52 overflow-y-auto rounded-lg border border-borde p-1.5">
+          <div className="grid grid-cols-8 gap-1.5">
+            {EMOJIS.map((em) => (
+              <button
+                key={em}
+                type="button"
+                onClick={() => setEmoji(em)}
+                className={`flex h-10 w-full items-center justify-center rounded-lg border text-2xl leading-none transition ${
+                  emoji === em ? "border-neon-ambar bg-neon-ambar/15 glow-ambar" : "border-transparent"
+                }`}
+              >
+                {em}
+              </button>
+            ))}
+          </div>
         </div>
         <label className="mb-3 flex items-center gap-2">
           <span className="shrink-0 text-xs uppercase tracking-widest text-white/50">Otro:</span>
           <input
             value={EMOJIS.includes(emoji) ? "" : emoji}
             onChange={(e) => {
-              // Tomar solo el primer emoji pegado/escrito
-              const primero = [...new Intl.Segmenter().segment(e.target.value.trim())][0]?.segment;
+              // Solo acepta emojis: toma el primero que haya en lo escrito/pegado
+              const partes = [...new Intl.Segmenter().segment(e.target.value)].map((x) => x.segment);
+              const primero = partes.find((x) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(x));
               if (primero) setEmoji(primero);
+              else if (e.target.value.trim()) setError("En \"Otro\" solo van emojis (usá el teclado de emojis 😊).");
             }}
             placeholder="Pegá o escribí cualquier emoji"
             className={`${campo} py-1.5`}
