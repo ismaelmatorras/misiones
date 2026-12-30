@@ -53,3 +53,21 @@ export interface Recuerdo {
   fotos: string[]; // rutas dentro del bucket "recuerdos"
   created_at: string;
 }
+
+export type Moneda = "USD" | "DOP" | "ARS";
+export type Reparto = "mitad" | "pagador" | "otro";
+
+export interface Gasto {
+  id: string;
+  autor: string;
+  pagador: string;
+  descripcion: string;
+  categoria: string;
+  monto: number;
+  moneda: Moneda;
+  cotizacion: number;
+  monto_usd: number;
+  reparto: Reparto;
+  fecha: string; // "AAAA-MM-DD"
+  created_at: string;
+}
