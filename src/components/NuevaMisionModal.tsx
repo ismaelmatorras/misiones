@@ -131,7 +131,7 @@ export default function NuevaMisionModal({
     <div className="fixed inset-0 z-[900] flex items-end bg-black/70 backdrop-blur-sm sm:items-center sm:justify-center">
       <form
         onSubmit={enviar}
-        className="flex max-h-[92dvh] w-full flex-col overflow-y-auto rounded-t-2xl border-t-2 border-neon-rosa bg-panel p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:max-w-lg sm:rounded-2xl sm:border-2"
+        className="block max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border-t-2 border-neon-rosa bg-panel p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:max-w-lg sm:rounded-2xl sm:border-2"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-2xl font-bold tracking-[0.2em] texto-neon-rosa">NUEVA MISIÓN</h2>
